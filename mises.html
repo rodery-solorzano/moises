@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Muñeco de la Semana 😒</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-color: #16161d;
+      --accent: #ff4d4d;
+      --card-bg: rgba(255, 255, 255, 0.06);
+    }
+
+    body {
+      min-height: 100vh;
+      width: 100vw;
+      background: radial-gradient(circle at top, #252533 0%, var(--bg-color) 70%);
+      color: #f4f4f8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.5s ease;
+      overflow-x: hidden;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+      text-align: center;
+    }
+
+    .etiqueta-dia {
+      font-family: 'Bangers', cursive;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+      text-transform: uppercase;
+    }
+
+    /* Muñeco interactivo */
+    .muneco-box {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .muneco-box:hover {
+      transform: scale(1.04);
+    }
+
+    .muneco-box:active {
+      transform: scale(0.94);
+    }
+
+    .muneco-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+      animation: flotar 3s ease-in-out infinite;
+    }
+
+    .sacudir {
+      animation: sacudidaRapida 0.35s ease-in-out 2 !important;
+    }
+
+    /* Bocadillo de insulto / queja */
+    .bocadillo {
+      position: relative;
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 18px 22px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease, border-color 0.4s ease;
+    }
+
+    .bocadillo::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 18px;
+      height: 18px;
+      background: #232330;
+      border-left: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .insulto-texto {
+      font-size: clamp(1.05rem, 4vw, 1.25rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    .sub-aviso {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Selector de días para probar cualquiera */
+    .dias-barra {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-dia {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ddd;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-dia:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-dia.activo {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .btn-real {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.65);
+      border: none;
+      font-size: 0.78rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes sacudidaRapida {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-8deg) scale(1.06); }
+      75% { transform: rotate(8deg) scale(1.06); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="contenedor">
+    <div class="etiqueta-dia" id="etiquetaDia">LUNES</div>
+
+    <div class="muneco-box" id="munecoBox" title="Tócame si te atreves">
+      <svg class="muneco-svg" id="munecoSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Orejas -->
+        <circle cx="34" cy="105" r="14" id="orejaIzq" fill="#f5b971" stroke="#222" stroke-width="4" />
+        <circle cx="166" cy="105" r="14" id="orejaDer" fill="#f5b971" stroke="#222" stroke-width="4" />
+
+        <!-- Cabeza -->
+        <circle cx="100" cy="105" r="66" id="cabeza" fill="#ffcb85" stroke="#222" stroke-width="4.5" />
+
+        <!-- Pelo / mechón despeinado -->
+        <path id="pelo" d="M52 56 Q68 24 96 42 Q114 20 136 44 Q152 34 150 60 Q124 46 100 52 Q74 46 52 56 Z"
+              fill="#2b2118" stroke="#222" stroke-width="3.5" stroke-linejoin="round" />
+
+        <!-- Cejas (cambian según el día) -->
+        <g id="cejas" stroke="#222" stroke-width="5" stroke-linecap="round">
+          <line id="cejaIzq" x1="58" y1="78" x2="88" y2="88" />
+          <line id="cejaDer" x1="142" y1="78" x2="112" y2="88" />
+        </g>
+
+        <!-- Ojos (cambian según el día) -->
+        <g id="ojos">
+          <circle id="ojoIzq" cx="74" cy="100" r="9" fill="#222" />
+          <circle id="ojoDer" cx="126" cy="100" r="9" fill="#222" />
+          <circle cx="71" cy="97" r="3" fill="#fff" />
+          <circle cx="123" cy="97" r="3" fill="#fff" />
+        </g>
+
+        <!-- Nariz -->
+        <path d="M100 98 L94 116 L104 118" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Boca (cambia según el día) -->
+        <g id="boca">
+          <path id="trazoBoca" d="M72 142 Q100 126 128 142" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />
+        </g>
+
+        <!-- Detalles extra (ojeras, venita, etc.) -->
+        <g id="extra"></g>
+      </svg>
+    </div>
+
+    <div class="bocadillo" id="bocadillo">
+      <p class="insulto-texto" id="insultoTexto">Cargando...</p>
+      <p class="sub-aviso" id="subAviso">Toca al muñeco para que te diga otra cosa</p>
+    </div>
+
+    <div class="dias-barra" id="diasBarra"></div>
+    <button class="btn-real" id="btnReal">Volver al día real de hoy</button>
+  </main>
+
+  <script>
+    const diasNombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const diasCortos = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    const configDias = {
+      1: {
+        nombre: "LUNES",
+        bg: "radial-gradient(circle at top, #2c1622 0%, #120b10 75%)",
+        accent: "#ff5c77",
+        cabeza: "#e8b490",
+        pelo: "#231914",
+        cejas: `<line x1="56" y1="84" x2="88" y2="89" /><line x1="144" y1="84" x2="112" y2="89" />`,
+        ojos: `
+          <ellipse cx="74" cy="101" rx="10" ry="6" fill="#222" />
+          <ellipse cx="126" cy="101" rx="10" ry="6" fill="#222" />
+        `,
+        boca: `<path d="M74 145 Q100 132 126 145" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: `
+          <path d="M62 110 Q74 117 86 110" fill="none" stroke="#8c5842" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M114 110 Q126 117 138 110" fill="none" stroke="#8c5842" stroke-width="2.5" stroke-linecap="round" />
+        `,
+        frases: [
+          "Es lunes y ya das pereza de solo mirarte, inútil.",
+          "¿De verdad te levantaste así? Ni el despertador te aguanta, pedazo de vago.",
+          "Lunes por la mañana y ya estás estorbando como mueble viejo."
+        ]
+      },
+      2: {
+        nombre: "MARTES",
+        bg: "radial-gradient(circle at top, #182838 0%, #0c121a 75%)",
+        accent: "#4ea8de",
+        cabeza: "#f7c288",
+        pelo: "#3b2818",
+        cejas: `<line x1="58" y1="76" x2="88" y2="88" /><line x1="142" y1="88" x2="112" y2="76" />`,
+        ojos: `
+          <circle cx="74" cy="100" r="8.5" fill="#222" />
+          <circle cx="126" cy="100" r="8.5" fill="#222" />
+          <circle cx="71" cy="97" r="2.8" fill="#fff" />
+          <circle cx="123" cy="97" r="2.8" fill="#fff" />
+        `,
+        boca: `<path d="M74 139 L126 139" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: `<circle cx="145" cy="68" r="5" fill="none" stroke="#e63946" stroke-width="2.5" />`,
+        frases: [
+          "Martes: ni fu ni fa, igual que tu cerebro funcionando a medias, lento.",
+          "Sigues aquí haciendo nada importante, qué desperdicio de oxígeno, torpe.",
+          "Hoy es martes y tu cara sigue pidiendo disculpas por existir."
+        ]
+      },
+      3: {
+        nombre: "MIÉRCOLES",
+        bg: "radial-gradient(circle at top, #1b2e24 0%, #0c1410 75%)",
+        accent: "#52b788",
+        cabeza: "#f2b880",
+        pelo: "#1f1f1f",
+        cejas: `<line x1="58" y1="75" x2="88" y2="90" /><line x1="142" y1="75" x2="112" y2="90" />`,
+        ojos: `
+          <path d="M64 100 L84 96 L84 104 Z" fill="#222" />
+          <path d="M136 100 L116 96 L116 104 Z" fill="#222" />
+        `,
+        boca: `<path d="M75 144 Q88 134 100 143 Q112 152 125 140" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: ``,
+        frases: [
+          "Mitad de semana y tú sigues con esa cara de drama barato, ridículo.",
+          "¿Aún crees que tienes gracia? Haznos un favor y cállate, payaso.",
+          "Miércoles de cansancio ajeno: el único cansado aquí soy de verte, necio."
+        ]
+      },
+      4: {
+        nombre: "JUEVES",
+        bg: "radial-gradient(circle at top, #2e2414 0%, #141008 75%)",
+        accent: "#f4a261",
+        cabeza: "#f5be84",
+        pelo: "#4a2c18",
+        cejas: `<line x1="56" y1="82" x2="88" y2="87" /><line x1="144" y1="76" x2="112" y2="88" />`,
+        ojos: `
+          <circle cx="74" cy="100" r="8" fill="#222" />
+          <circle cx="126" cy="100" r="8" fill="#222" />
+        `,
+        boca: `<path d="M78 142 Q100 133 122 143" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: `<line x1="90" y1="126" x2="110" y2="126" stroke="#222" stroke-width="3" stroke-linecap="round" />`,
+        frases: [
+          "Ya casi es viernes y tú sigues siendo un cero a la izquierda, mediocre.",
+          "Qué manera tan impresionante de complicarte la vida tú solo, cabeza hueca.",
+          "Jueves de paciencia agotada: la mía ya se terminó contigo, pesado."
+        ]
+      },
+      5: {
+        nombre: "VIERNES",
+        bg: "radial-gradient(circle at top, #331426 0%, #170811 75%)",
+        accent: "#ff4d8d",
+        cabeza: "#ffca85",
+        pelo: "#2b192e",
+        cejas: `<line x1="56" y1="73" x2="88" y2="89" /><line x1="144" y1="73" x2="112" y2="89" />`,
+        ojos: `
+          <circle cx="74" cy="100" r="10" fill="#222" />
+          <circle cx="126" cy="100" r="10" fill="#222" />
+          <circle cx="71" cy="96" r="3" fill="#fff" />
+          <circle cx="123" cy="96" r="3" fill="#fff" />
+        `,
+        boca: `<path d="M70 136 Q100 156 130 136 Z" fill="#800f2f" stroke="#222" stroke-width="4" stroke-linejoin="round" />`,
+        extra: ``,
+        frases: [
+          "¡Viernes! Todos celebran menos tú, que sigues siendo un estorbo andante, zángano.",
+          "Hoy toca disfrutar y tú ni para eso sirves sin dar vergüenza, patán.",
+          "Viernes de fiesta y a ti ni por error te invitan, triste."
+        ]
+      },
+      6: {
+        nombre: "SÁBADO",
+        bg: "radial-gradient(circle at top, #182b2e 0%, #0b1416 75%)",
+        accent: "#2ec4b6",
+        cabeza: "#f7c58c",
+        pelo: "#1d2b3a",
+        cejas: `<line x1="58" y1="80" x2="88" y2="90" /><line x1="142" y1="80" x2="112" y2="90" />`,
+        ojos: `
+          <path d="M64 100 Q74 91 84 100" fill="none" stroke="#222" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M116 100 Q126 91 136 100" fill="none" stroke="#222" stroke-width="4.5" stroke-linecap="round" />
+        `,
+        boca: `<path d="M74 140 Q100 152 126 140" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: ``,
+        frases: [
+          "Sábado sabadete y tú aquí pegado a la pantalla sin hacer nada útil, ocioso.",
+          "Qué talento tienes para perder el tiempo como un campeón, holgazán.",
+          "Sábado y sigues con esa actitud de amargado profesional, gruñón."
+        ]
+      },
+      0: {
+        nombre: "DOMINGO",
+        bg: "radial-gradient(circle at top, #2a1836 0%, #120a18 75%)",
+        accent: "#c77dff",
+        cabeza: "#e6b89c",
+        pelo: "#24172b",
+        cejas: `<line x1="56" y1="86" x2="88" y2="82" /><line x1="144" y1="86" x2="112" y2="82" />`,
+        ojos: `
+          <circle cx="74" cy="102" r="8" fill="#222" />
+          <circle cx="126" cy="102" r="8" fill="#222" />
+        `,
+        boca: `<path d="M76 147 Q100 134 124 147" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round" />`,
+        extra: `<path d="M138 112 Q144 122 138 130 Q132 122 138 112 Z" fill="#48cae4" />`,
+        frases: [
+          "Domingo por la tarde: mañana vuelve el lunes y te lo mereces por vago, flojo.",
+          "Mirando el techo como si tuvieras grandes ideas, cuando ni una te cabe, iluso.",
+          "Domingo de bajón y tú lo empeoras solo con aparecer, aguafiestas."
+        ]
+      }
+    };
+
+    let diaActual = new Date().getDay();
+    let indiceFrase = 0;
+
+    const etiquetaDiaEl = document.getElementById("etiquetaDia");
+    const insultoTextoEl = document.getElementById("insultoTexto");
+    const munecoBoxEl = document.getElementById("munecoBox");
+    const munecoSvgEl = document.getElementById("munecoSvg");
+    const diasBarraEl = document.getElementById("diasBarra");
+    const btnRealEl = document.getElementById("btnReal");
+
+    function renderizarBotonesDias() {
+      diasBarraEl.innerHTML = "";
+      const orden = [1, 2, 3, 4, 5, 6, 0];
+      orden.forEach((numDia) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-dia" + (numDia === diaActual ? " activo" : "");
+        btn.textContent = diasCortos[numDia];
+        btn.addEventListener("click", () => {
+          diaActual = numDia;
+          indiceFrase = 0;
+          aplicarDia(true);
+        });
+        diasBarraEl.appendChild(btn);
+      });
+    }
+
+    function aplicarDia(resetFrase = false) {
+      const cfg = configDias[diaActual];
+      if (resetFrase) indiceFrase = 0;
+
+      document.body.style.background = cfg.bg;
+      document.documentElement.style.setProperty("--accent", cfg.accent);
+      etiquetaDiaEl.textContent = cfg.nombre;
+
+      document.getElementById("cabeza").setAttribute("fill", cfg.cabeza);
+      document.getElementById("orejaIzq").setAttribute("fill", cfg.cabeza);
+      document.getElementById("orejaDer").setAttribute("fill", cfg.cabeza);
+      document.getElementById("pelo").setAttribute("fill", cfg.pelo);
+      document.getElementById("cejas").innerHTML = cfg.cejas;
+      document.getElementById("ojos").innerHTML = cfg.ojos;
+      document.getElementById("boca").innerHTML = cfg.boca;
+      document.getElementById("extra").innerHTML = cfg.extra;
+
+      insultoTextoEl.textContent = cfg.frases[indiceFrase % cfg.frases.length];
+      renderizarBotonesDias();
+    }
+
+    munecoBoxEl.addEventListener("click", () => {
+      indiceFrase++;
+      const cfg = configDias[diaActual];
+      insultoTextoEl.textContent = cfg.frases[indiceFrase % cfg.frases.length];
+
+      munecoSvgEl.classList.remove("sacudir");
+      void munecoSvgEl.offsetWidth;
+      munecoSvgEl.classList.add("sacudir");
+    });
+
+    btnRealEl.addEventListener("click", () => {
+      diaActual = new Date().getDay();
+      aplicarDia(true);
+    });
+
+    aplicarDia(true);
+  </script>
+</body>
+</html>
